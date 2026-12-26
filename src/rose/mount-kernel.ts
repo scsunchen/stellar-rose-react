@@ -1,5 +1,20 @@
 const HOST_ID = "rose-host";
 
+/** 精修海报的玻璃玫瑰：深蓝花体、冰青高光、暖金边，压低雾和水面。 */
+const POSTER_LOOK = {
+  grade: 0,
+  petalTint: "#1A4AD8",
+  refractionTint: "#7EFAFF",
+  edgeTint: "#FFE0B0",
+  goldStrength: 72,
+  clarity: 90,
+  galaxyLevel: 58,
+  glowLevel: 24,
+  exposureLevel: 34,
+  mistLevel: 22,
+  floorLevel: 18,
+}
+
 let booted = false;
 let loading: Promise<void> | null = null;
 
@@ -50,7 +65,7 @@ function startEngine() {
     booted = true;
   }
   const boot = (window as unknown as { $36?: (cfg: { viewer: boolean }) => void }).$36;
-  boot?.({ viewer: false });
+  boot?.({ viewer: false, look: POSTER_LOOK });
 }
 
 export function mountRoseKernel() {
