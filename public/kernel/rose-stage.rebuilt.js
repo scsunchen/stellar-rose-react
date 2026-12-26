@@ -6465,6 +6465,7 @@ function Wv(e, t, i) {
   for (let [l, c, h] of [
     [0.245, -1, 0.33],
     [0.514, 1, 0.51],
+    [0.38, 1, 1.55],
   ]) {
     let d = r.getPointAt(l),
       u = new Hi().setFromAxisAngle(lr(0, 1, 0), -c * h),

@@ -1,18 +1,18 @@
 const HOST_ID = "rose-host";
 
-/** 精修海报的玻璃玫瑰：深蓝花体、冰青高光、暖金边，压低雾和水面。 */
+/** 与原站同一套冰蓝玻璃，不改花瓣着色，只保证打开就是那支玫瑰。 */
 const POSTER_LOOK = {
   grade: 0,
-  petalTint: "#1A4AD8",
-  refractionTint: "#7EFAFF",
-  edgeTint: "#FFE0B0",
-  goldStrength: 72,
-  clarity: 90,
-  galaxyLevel: 58,
-  glowLevel: 24,
-  exposureLevel: 34,
-  mistLevel: 22,
-  floorLevel: 18,
+  petalTint: "#285BDA",
+  refractionTint: "#57CEFF",
+  edgeTint: "#FFD296",
+  goldStrength: 65,
+  clarity: 80,
+  galaxyLevel: 45,
+  glowLevel: 35,
+  exposureLevel: 40,
+  mistLevel: 50,
+  floorLevel: 50,
 }
 
 let booted = false;
