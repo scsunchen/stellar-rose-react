@@ -20,13 +20,16 @@
     cursor: pointer;
   }
   html,
-  body {
+  body,
+  #root {
     height: 100%;
     margin: 0;
     overflow: hidden;
     background: var(--color-night);
     color: var(--color-mist);
     font-family: var(--font-ui);
+    overscroll-behavior: none;
+    -webkit-text-size-adjust: 100%;
   }
 }
 
@@ -412,17 +415,50 @@
   color: var(--color-faint);
 }
 
+@media (hover: hover) and (pointer: fine) {
+  .icon-btn:hover,
+  .reset:hover,
+  .actions button:hover {
+    background: rgba(231, 201, 154, 0.16);
+  }
+  .stage canvas {
+    cursor: grab;
+  }
+  .stage canvas:active {
+    cursor: grabbing;
+  }
+}
+
 @media (max-width: 760px) {
   .brand h1 {
     font-size: 22px;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.12em;
+  }
+  .brand p {
+    letter-spacing: 0.28em;
   }
   .panel-open .tools {
     right: max(16px, env(safe-area-inset-right));
   }
+  .icon-btn {
+    width: 48px;
+    height: 48px;
+  }
   .hint {
-    max-width: 42%;
+    left: 50%;
+    bottom: calc(max(16px, env(safe-area-inset-bottom)) + 86px);
+    transform: translateX(-50%);
+    max-width: calc(100% - 32px);
+    text-align: center;
     letter-spacing: 0.08em;
+    white-space: nowrap;
+  }
+  .grow-wrap {
+    bottom: max(14px, env(safe-area-inset-bottom));
+  }
+  .reset {
+    bottom: max(20px, env(safe-area-inset-bottom));
+    padding: 0 12px;
   }
   .panel {
     top: auto;
@@ -430,15 +466,28 @@
     right: 0;
     bottom: 0;
     width: 100%;
-    height: 48dvh;
+    height: min(52dvh, 460px);
     border-radius: 18px 18px 0 0;
     transform: translateY(110%);
+    padding-bottom: max(28px, env(safe-area-inset-bottom));
   }
   .panel.open {
     transform: translateY(0);
   }
   .gems {
     gap: 6px;
+  }
+}
+
+@media (max-width: 760px) and (orientation: landscape) {
+  .brand h1 {
+    font-size: 18px;
+  }
+  .hint {
+    bottom: calc(max(10px, env(safe-area-inset-bottom)) + 64px);
+  }
+  .panel {
+    height: min(70dvh, 320px);
   }
 }
 

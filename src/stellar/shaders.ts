@@ -38,8 +38,8 @@ void main() {
   vec3 neb = mix(vec3(0.18, 0.16, 0.42), uPetal, 0.35) * (1.0 - uSkyDark * 0.65);
   col += neb * smoothstep(0.35, 0.9, n) * 0.28 * (0.4 + 0.6 * up);
   vec3 beamDir = normalize(vec3(0.72, 0.42, 0.25));
-  float beam = pow(max(dot(dir, beamDir), 0.0), 10.0);
-  col += mix(vec3(0.45, 0.58, 0.85), uTransmit, 0.35) * beam * (0.55 - uSkyDark * 0.38);
+  float beam = pow(max(dot(dir, beamDir), 0.0), 36.0);
+  col += mix(vec3(0.45, 0.58, 0.85), uTransmit, 0.35) * beam * (0.18 - uSkyDark * 0.1);
   float stars = pow(hash(floor(dir.xy * 180.0 + dir.z * 40.0)), 28.0);
   col += vec3(0.8, 0.88, 1.0) * stars * (1.0 - uSkyDark * 0.3);
   gl_FragColor = vec4(col, 1.0);
@@ -75,7 +75,7 @@ void main() {
   vec2 xz = vWorld.xz;
   float fine = uRippleAmt;
   float w1 = sin(xz.x * 22.0 + uTime * 0.9) * sin(xz.y * 19.0 - uTime * 0.7);
-  float w2 = sin((xz.x + xz.y) * 48.0 + uTime * 1.3) * 0.45;
+  float w2 = sin((xz.x + xz.y) * 30.0 + uTime * 1.3) * 0.45;
   float w3 = sin(xz.x * 7.0 - xz.y * 6.0 + uTime * 0.35);
   float disp = (w1 * 0.55 + w2 + w3 * 0.35) * fine;
   vec3 N = normalize(vec3(-dFdx(disp), 1.0, -dFdy(disp)));

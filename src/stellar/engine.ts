@@ -117,6 +117,9 @@ export class StellarEngine {
   private pointerWorld = new THREE.Vector3(0, 1, 4);
   private audio = new RoseAudio();
   private onProgress: ProgressHook;
+  private sized = "";
+  private ro: ResizeObserver | null = null;
+  private glowBase = 0.6;
   private disposed = false;
   private last = performance.now();
   private viewTime = 0;
@@ -137,6 +140,7 @@ export class StellarEngine {
     this.camera = new THREE.PerspectiveCamera(36, 1, 0.05, 180);
     this.frames = parallelFrames(this.curve, 120);
     const look = initial ?? PRESETS[0];
+    this.glowBase = 0.25 + look.glow * 1.15;
     this.shared = {
       uPetal: { value: new THREE.Color(look.petal) },
       uTransmit: { value: new THREE.Color(look.transmit) },
@@ -147,7 +151,7 @@ export class StellarEngine {
       uRimAmt: { value: look.rimAmt },
       uGlass: { value: look.glass },
       uGalaxy: { value: look.galaxy },
-      uGlow: { value: look.glow },
+      uGlow: { value: 0 },
       uExposure: { value: look.exposure },
       uMist: { value: look.mist },
       uRippleAmt: { value: look.ripple },
@@ -178,6 +182,8 @@ export class StellarEngine {
       uAge: { value: 0 },
       uDur: { value: 1.2 },
     };
+    this.mobile = Math.min(window.innerWidth, window.innerHeight) < 760;
+    this.applyGlow();
     this.buildScene();
     this.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.compMat);
     this.spark = this.makeSpark();
@@ -189,6 +195,10 @@ export class StellarEngine {
     this.ashGeo = ash.geo;
     this.petals.add(this.ash);
     this.resize();
+    if (typeof ResizeObserver !== "undefined") {
+      this.ro = new ResizeObserver(() => this.resize());
+      this.ro.observe(canvas);
+    }
     canvas.addEventListener("pointerdown", this.onDown);
     canvas.addEventListener("pointermove", this.onMove);
     canvas.addEventListener("pointerup", this.onUp);
@@ -277,8 +287,8 @@ export class StellarEngine {
     this.buildMist();
 
     this.defs = buildPetalDefs(mobile);
-    const segU = mobile ? 28 : 44;
-    const segV = mobile ? 26 : 42;
+    const segU = mobile ? 34 : 44;
+    const segV = mobile ? 32 : 42;
     this.petalMat = this.shader(
       SH.petalVert,
       SH.petalFrag,
@@ -614,7 +624,8 @@ export class StellarEngine {
     this.u("uRimAmt").value = look.rimAmt;
     this.u("uGlass").value = look.glass;
     this.u("uGalaxy").value = look.galaxy;
-    this.u("uGlow").value = 0.25 + look.glow * 1.15;
+    this.glowBase = 0.25 + look.glow * 1.15;
+    this.applyGlow();
     this.u("uExposure").value = look.exposure;
     this.u("uMist").value = look.mist;
     this.u("uRippleAmt").value = look.ripple;
@@ -625,6 +636,11 @@ export class StellarEngine {
   setChrome(panel: boolean, mobile: boolean) {
     this.panel = panel;
     this.mobile = mobile;
+    this.applyGlow();
+  }
+
+  private applyGlow() {
+    this.u("uGlow").value = this.glowBase * (this.mobile ? 0.62 : 1);
   }
 
   setSound(on: boolean) {
@@ -998,8 +1014,12 @@ export class StellarEngine {
       this.userOwned = true;
     }
     const yaw = pose.pathYaw + (this.userOwned ? this.autoHeld : pose.auto) + this.userYaw;
-    const pitch = clamp(pose.pitch + this.userPitch, -0.2, 1.2);
-    const dist = pose.dist * clamp(this.zoom, 0.68, 2.6);
+    const w = this.renderer.domElement.clientWidth || window.innerWidth;
+    const h = this.renderer.domElement.clientHeight || window.innerHeight;
+    const aspect = w / Math.max(1, h);
+    const portrait = aspect < 0.9;
+    const dist = pose.dist * (portrait ? 0.7 : aspect > 1.7 ? 1.06 : 1) * clamp(this.zoom, 0.68, 2.6);
+    const pitch = clamp(pose.pitch + (portrait ? 0.14 : 0) + this.userPitch, -0.2, 1.2);
     const cp = Math.cos(pitch);
     const sp = Math.sin(pitch);
     this.lookTarget.lerp(pose.target, 1 - Math.exp(-8 * Math.max(dt, 0.001)));
@@ -1010,8 +1030,6 @@ export class StellarEngine {
     );
     this.camera.position.copy(this.camPos);
     this.camera.lookAt(this.lookTarget);
-    const w = this.renderer.domElement.clientWidth || window.innerWidth;
-    const h = this.renderer.domElement.clientHeight || window.innerHeight;
     const targetOX = this.panel && !this.mobile ? 169 : 0;
     const targetOY = Math.max(48, h * 0.055) + (this.panel && this.mobile ? h * 0.16 : 0);
     const k = 1 - Math.exp(-6 * Math.max(dt, 0.001));
@@ -1144,12 +1162,20 @@ export class StellarEngine {
 
   resize = () => {
     const canvas = this.renderer.domElement;
-    const w = canvas.clientWidth || window.innerWidth;
-    const h = canvas.clientHeight || window.innerHeight;
+    const w = Math.round(canvas.clientWidth || window.innerWidth);
+    const h = Math.round(canvas.clientHeight || window.innerHeight);
     if (w < 2 || h < 2) return;
-    const load = (w * h) / (1280 * 720);
-    const pr = Math.min(window.devicePixelRatio || 1, 1.5) / Math.max(1, Math.sqrt(load) * 0.85);
-    this.pr = clamp(pr, 0.72, 1.35);
+    const dpr = window.devicePixelRatio || 1;
+    const phone = Math.min(w, h) < 760;
+    const cap = Math.min(dpr, 2);
+    let pr = cap;
+    const budget = phone ? 1_700_000 : 3_600_000;
+    if (w * h * pr * pr > budget) pr = Math.sqrt(budget / (w * h));
+    pr = clamp(pr, phone ? 1.35 : 1, cap);
+    const key = `${w}x${h}@${pr.toFixed(3)}`;
+    if (key === this.sized && this.beauty) return;
+    this.sized = key;
+    this.pr = pr;
     this.u("uPr").value = this.pr;
     this.renderer.setPixelRatio(this.pr);
     this.renderer.setSize(w, h, false);
@@ -1256,6 +1282,8 @@ export class StellarEngine {
     canvas.removeEventListener("pointercancel", this.onUp);
     canvas.removeEventListener("wheel", this.onWheel);
     window.removeEventListener("resize", this.resize);
+    this.ro?.disconnect();
+    this.ro = null;
     this.audio.dispose();
     this.beauty?.dispose();
     this.plate?.dispose();
