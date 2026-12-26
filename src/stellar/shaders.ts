@@ -221,13 +221,14 @@ void main() {
   float edgeT = smoothstep(0.72, 1.0, vT);
   float transW = uGlass * mix(0.22, 0.82, clamp(1.0 - thick * 12.0, 0.0, 1.0));
   transW = mix(transW, min(1.0, transW * 1.25), edgeT);
-  vec3 tint = mix(uPetal, uPetal * vec3(0.75, 0.9, 1.15), (1.0 - uGrade) * (1.0 - vLayer));
-  vec3 base = tint * (0.16 + 0.42 * ndl);
-  vec3 col = mix(base, behind * uTransmit * absorb * 1.25, clamp(transW, 0.0, 1.0));
-  col += tint * crys.r * 0.28;
-  col += uTransmit * crys.g * 0.22;
-  col *= mix(1.0, 0.78, crys.b * 0.85);
-  col = mix(col, sky, fres * 0.58);
+  vec3 tint = mix(uPetal, uPetal * vec3(0.55, 0.72, 1.05), (1.0 - uGrade) * (1.0 - vLayer));
+  vec3 base = tint * (0.28 + 0.4 * ndl);
+  float trans = clamp(transW * 0.42, 0.0, 0.48);
+  vec3 col = mix(base, behind * absorb * uTransmit, trans);
+  col += tint * crys.r * 0.16;
+  col += uTransmit * crys.g * 0.1;
+  col *= mix(1.0, 0.82, crys.b * 0.55);
+  col = mix(col, vec3(0.78, 0.9, 1.0), pow(fres, 1.15) * 0.72);
   float specK = pow(clamp(dot(reflect(-key, N), V), 0.0, 1.0), 80.0);
   float specW = pow(clamp(dot(reflect(-warmDir, N), V), 0.0, 1.0), 60.0);
   col += vec3(0.95, 0.97, 1.0) * specK * 0.55;
@@ -254,8 +255,8 @@ void main() {
   col += uRim * ember * 0.9;
   if (keep < 0.015) discard;
 
-  float alpha = mix(0.16, 0.7, clamp(thick * 14.0, 0.0, 1.0));
-  alpha = mix(alpha, 0.86, fres * 0.62);
+  float alpha = mix(0.62, 0.96, clamp(thick * 8.0, 0.0, 1.0));
+  alpha = mix(alpha, 1.0, fres * 0.35);
   alpha *= mix(0.78, 1.0, uGlass);
   alpha *= keep;
   gl_FragColor = vec4(col, clamp(alpha, 0.0, 1.0));

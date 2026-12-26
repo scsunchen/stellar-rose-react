@@ -986,7 +986,7 @@ export class StellarEngine {
     const bud = this.curve.getPointAt(0.999).clone();
     bud.y += 0.12;
     const water = new THREE.Vector3(0.02, -2.32, 0.05);
-    const hero = new THREE.Vector3(0.0, -0.72, 0.02);
+    const hero = new THREE.Vector3(0.02, 0.62, 0.0);
     const intro = 1 - smoothstep(1.25, 1.75, tt);
     const stemW = smoothstep(1.25, 1.85, tt) * (1 - smoothstep(3.95, 4.5, tt));
     const budW = smoothstep(3.95, 4.6, tt) * (1 - smoothstep(8.45, 9.35, tt));
@@ -999,8 +999,8 @@ export class StellarEngine {
         (a.z * intro + b.z * stemW + c.z * budW + d.z * heroW) / wsum,
       );
     const target = mixV(water, tip, bud, hero);
-    const dist = (5.5 * intro + 3.15 * stemW + 2.28 * budW + 7.35 * heroW) / wsum;
-    const pitch = (0.62 * intro + 0.3 * stemW + 0.8 * budW + 0.18 * heroW) / wsum;
+    const dist = (5.5 * intro + 3.15 * stemW + 2.15 * budW + 2.95 * heroW) / wsum;
+    const pitch = (0.62 * intro + 0.3 * stemW + 0.55 * budW + 0.36 * heroW) / wsum;
     const pathYaw = 0.06;
     const auto = smoothstep(0, 10, tt) * 0.349;
     return { target, dist, pitch, pathYaw, auto };
@@ -1018,7 +1018,7 @@ export class StellarEngine {
     const h = this.renderer.domElement.clientHeight || window.innerHeight;
     const aspect = w / Math.max(1, h);
     const portrait = aspect < 0.9;
-    const dist = pose.dist * (portrait ? 0.7 : aspect > 1.7 ? 1.06 : 1) * clamp(this.zoom, 0.68, 2.6);
+    const dist = pose.dist * (portrait ? 0.92 : aspect > 1.7 ? 1.04 : 1) * clamp(this.zoom, 0.68, 2.6);
     const pitch = clamp(pose.pitch + (portrait ? 0.14 : 0) + this.userPitch, -0.2, 1.2);
     const cp = Math.cos(pitch);
     const sp = Math.sin(pitch);
