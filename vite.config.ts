@@ -152,8 +152,22 @@ const pagesBase = (() => {
   return raw.endsWith("/") ? raw : `${raw}/`;
 })();
 
-export default defineConfig(({ command, isPreview }) => ({
-  ...(pages ? { base: pagesBase } : {}),
+export default defineConfig(({ command, isPreview }) => {
+  // GitHub Pages is a static host. The app UI is client-only, so this build
+  // skips the TanStack/Nitro server and emits a plain SPA.
+  if (pages) {
+    return {
+      base: pagesBase,
+      resolve: { tsconfigPaths: true },
+      plugins: [tailwindcss(), viteReact()],
+      build: {
+        outDir: ".output/public",
+        emptyOutDir: true,
+        rollupOptions: { input: "pages/index.html" },
+      },
+    };
+  }
+  return {
   server: {
     host: "0.0.0.0",
     port: 8080,
@@ -174,20 +188,19 @@ export default defineConfig(({ command, isPreview }) => ({
     // PWA head + ?install=1 tutorial page; runs before Start/Nitro.
     grokPwaPlugin(),
     tailwindcss(),
-    tanstackStart(pages ? { spa: { enabled: true } } : undefined),
+    tanstackStart(),
     ...(command === "build" || isPreview
       ? [
-          pages
-            ? nitro({ preset: "github-pages" })
-            : nitro({
-                preset: "vercel",
-                // Auto-registers server/middleware/* (the PWA install page +
-                // manifest + head-tag middleware). Nitro v3 defaults serverDir to
-                // false, so removing this silently unwires /?install=1 on deploys.
-                serverDir: "./server",
-              }),
+          nitro({
+            preset: "vercel",
+            // Auto-registers server/middleware/* (the PWA install page +
+            // manifest + head-tag middleware). Nitro v3 defaults serverDir to
+            // false, so removing this silently unwires /?install=1 on deploys.
+            serverDir: "./server",
+          }),
         ]
       : []),
     viteReact(),
   ],
-}));
+};
+});
