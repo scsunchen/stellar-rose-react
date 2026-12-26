@@ -7138,7 +7138,7 @@ var d0 = class {
       ;(t.resume().catch(() => this.t(!1)),
         !this.loading &&
           !this.buffer &&
-          (this.loading = fetch("assets/rose-keys.24383c1f737b.mp3", {
+          (this.loading = fetch((window.__ROSE_ASSET_BASE__ || "") + "assets/rose-keys.24383c1f737b.mp3", {
             mode: "same-origin",
             credentials: "omit",
           })

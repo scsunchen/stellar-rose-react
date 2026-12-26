@@ -15,6 +15,7 @@ export const Route = createRootRoute({
     links: [
       { rel: "icon", type: "image/svg+xml", href: `${import.meta.env.BASE_URL}favicon.svg` },
       { rel: "stylesheet", href: appCss },
+      { rel: "preload", href: `${import.meta.env.BASE_URL}kernel/rose-stage.rebuilt.js`, as: "script" },
       { rel: "manifest", href: "/__grok/manifest.webmanifest" },
       { rel: "apple-touch-icon", href: "/__grok/icon-180.png" },
     ],
@@ -25,6 +26,11 @@ export const Route = createRootRoute({
         <HeadContent />
       </head>
       <body>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `window.__ROSE_ASSET_BASE__=${JSON.stringify(import.meta.env.BASE_URL || "/")}`,
+          }}
+        />
         <PreviewHostBridge />
         <AuthProvider>
           <Outlet />

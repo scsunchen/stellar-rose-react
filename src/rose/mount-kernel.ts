@@ -58,17 +58,20 @@ function stageHtml() {
 }
 
 function startEngine() {
+  if ((window as unknown as { __roseBooted?: boolean }).__roseBooted) return;
   const units = (window as unknown as { __mcUnits?: Record<string, () => void> }).__mcUnits;
   if (!units?.["rose-stage"] || !document.getElementById("sky")) return;
   if (!booted) {
     units["rose-stage"]();
     booted = true;
   }
-  const boot = (window as unknown as { $36?: (cfg: { viewer: boolean }) => void }).$36;
+  const boot = (window as unknown as { $36?: (cfg: { viewer: boolean; look: typeof POSTER_LOOK }) => void }).$36;
   boot?.({ viewer: false, look: POSTER_LOOK });
+  (window as unknown as { __roseBooted?: boolean }).__roseBooted = true;
 }
 
 export function mountRoseKernel() {
+  if ((window as unknown as { __roseBooted?: boolean }).__roseBooted) return Promise.resolve();
   if (!document.getElementById(HOST_ID)) {
     const host = document.createElement("div");
     host.id = HOST_ID;
