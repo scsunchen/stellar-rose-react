@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import { clickKernel, mountRoseKernel } from "@/rose/mount-kernel";
+import "@/rose/kernel-stage.css";
 import {
   PRESETS,
   cloneLook,
@@ -56,22 +58,7 @@ export function StellarApp() {
     onMq();
     mq.addEventListener("change", onMq);
     let dead = false;
-    let eng: StellarEngine | null = null;
-    const canvas = canvasRef.current;
-    void import("@/stellar/engine").then(({ StellarEngine: Engine }) => {
-      if (dead || !canvas) return;
-      eng = new Engine(
-        canvas,
-        (p) => {
-          const ring = ringRef.current;
-          if (!ring) return;
-          ring.style.strokeDashoffset = String(100.53 * (1 - p));
-        },
-        initial,
-      );
-      engineRef.current = eng;
-      eng.setChrome(false, mq.matches);
-    });
+    void mountRoseKernel();
     const onFs = () => setFs(Boolean(document.fullscreenElement));
     document.addEventListener("fullscreenchange", onFs);
     return () => {
@@ -80,8 +67,6 @@ export function StellarApp() {
       document.removeEventListener("fullscreenchange", onFs);
       cancelAnimationFrame(rafRef.current);
       window.clearTimeout(timerRef.current);
-      eng?.dispose();
-      engineRef.current = null;
     };
   }, []);
 
@@ -187,14 +172,13 @@ export function StellarApp() {
 
   return (
     <main className={panel ? "stage panel-open" : "stage"}>
-      <canvas ref={canvasRef} aria-label="星河玫瑰" />
       <div className="hud">
         <header className="brand">
           <h1>星河玫瑰</h1>
           <p>STELLAR ROSE</p>
         </header>
         <div className="tools">
-          <button className="icon-btn" aria-label="调色" aria-pressed={panel} onClick={() => setPanel((v) => !v)}>
+          <button className="icon-btn" aria-label="调色" aria-pressed={panel} onClick={() => clickKernel("palette")}>
             <PaletteIcon />
           </button>
           <button
@@ -204,7 +188,7 @@ export function StellarApp() {
             onClick={() => {
               const next = !sound;
               setSound(next);
-              engineRef.current?.setSound(next);
+              clickKernel("audio");
             }}
           >
             {sound ? <VolumeIcon /> : <MuteIcon />}
@@ -214,49 +198,6 @@ export function StellarApp() {
           </button>
         </div>
         <p className="hint">{hint}</p>
-        <div className="grow-wrap">
-          <button
-            className="grow"
-            type="button"
-            onPointerDown={(e) => {
-              if (e.button !== 0 && e.pointerType === "mouse") return;
-              e.currentTarget.setPointerCapture(e.pointerId);
-              armPress(e.pointerId, true, e.clientX, e.clientY);
-            }}
-            onPointerMove={(e) => {
-              const press = pressRef.current;
-              if (!press || !press.pointer || press.id !== e.pointerId || press.long) return;
-              if (Math.hypot(e.clientX - press.x, e.clientY - press.y) > 16) cancelPress();
-            }}
-            onPointerUp={(e) => {
-              const press = pressRef.current;
-              if (!press || !press.pointer || press.id !== e.pointerId) return;
-              releasePress();
-            }}
-            onPointerCancel={() => cancelPress()}
-            onLostPointerCapture={() => {
-              if (pressRef.current?.pointer) cancelPress();
-            }}
-          >
-            <span className="grow-mark">
-              <svg className="ring" viewBox="0 0 46 46" aria-hidden="true">
-                <circle cx="23" cy="23" r="16" />
-                <circle ref={ringRef} className="prog" cx="23" cy="23" r="16" />
-              </svg>
-              <svg className="rose" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M12 21c0-4 0-6 0-7" />
-                <path d="M12 14c-2 1-4 1-5-1 2-1 3-2 5-2s3 1 5 2c-1 2-3 2-5 1z" />
-                <path d="M12 11c-1.5.6-3 .4-4-1 1.6-.8 2.6-1.6 4-1.6s2.4.8 4 1.6c-1 1.4-2.5 1.6-4 1z" />
-                <path d="M12 8.2c-.8.4-1.6.2-2.2-.7.9-.5 1.5-1 2.2-1s1.3.5 2.2 1c-.6.9-1.4 1.1-2.2.7z" />
-              </svg>
-            </span>
-            <span>{label}</span>
-          </button>
-        </div>
-        <button className="reset" type="button" onClick={() => engineRef.current?.resetView()}>
-          <ResetIcon />
-          重置视角
-        </button>
       </div>
       <aside className={panel ? "panel open" : "panel"} aria-hidden={!panel}>
         <h2>光影调色</h2>
