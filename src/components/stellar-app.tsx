@@ -186,9 +186,10 @@ export function StellarApp() {
             aria-label={sound ? "关闭声音" : "打开声音"}
             aria-pressed={sound}
             onClick={() => {
-              const next = !sound;
-              setSound(next);
-              clickKernel("audio");
+              const audio = (window as unknown as { __roseAudio?: { enabled: boolean; t: (on: boolean) => void } }).__roseAudio;
+              if (audio?.t) audio.t(!audio.enabled);
+              else clickKernel("audio");
+              setSound(Boolean((window as unknown as { __roseAudio?: { enabled: boolean } }).__roseAudio?.enabled));
             }}
           >
             {sound ? <VolumeIcon /> : <MuteIcon />}

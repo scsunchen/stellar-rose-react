@@ -10,6 +10,7 @@ var oi = Br("bloom")
 var S0 = Br("audio")
 var fo = Br("screen")
 var Sn = new d0(S0)
+window.__roseAudio = Sn
 var M0 = Br("atelier")
 var fa = matchMedia("(prefers-reduced-motion: reduce)")
 var ei = (e, t = 0, i = 1) => Math.max(t, Math.min(e, i))

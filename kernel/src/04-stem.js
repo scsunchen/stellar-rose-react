@@ -92,40 +92,37 @@ function Wv(e, t, i) {
       [0, t + 0.09, 0],
     ]),
     a = [vn(Ic(r, 0.087, 0.058), r.getPointAt(0), 0, (l) => r.getPointAt(l))],
-    n = 0.86
+    n = 0.92
   for (let [l, c, h] of [
-    [0.245, -1, 0.33],
-    [0.514, 1, 0.51],
-    [0.38, 1, 1.55],
+    [0.28, -1, 0.4],
+    [0.48, 1, 0.46],
+    [0.66, -1, 0.52],
   ]) {
     let d = r.getPointAt(l),
       u = new Hi().setFromAxisAngle(lr(0, 1, 0), -c * h),
-      p = (y, T, A) =>
-        d
-          .clone()
-          .add(lr(y * c, T, A).applyQuaternion(u))
-          .toArray(),
-      m = c < 0,
-      _ = p(0.34, m ? 0.24 : 0.3, -0.045),
-      g = gn([p(0, 0, 0), p(0.14, 0.15, -0.01), _])
-    a.push(vn(Ic(g, 0.032, 0.016), d, m ? 0 : 1))
-    let f = gn(
-        m
-          ? [
-              _,
-              p(0.65, 0.34, -0.09),
-              p(1.02, 0.31, -0.02),
-              p(1.29, 0.23, 0.04),
-              p(1.52, 0.26, 0.08),
-            ]
-          : [_, p(0.63, 0.5, -0.07), p(0.96, 0.64, -0.06), p(1.22, 0.7, 0.01), p(1.43, 0.84, 0.07)],
-      ),
-      E = Uc(f, m ? 0.228 : 0.207, m ? -1.04 : 0.72, lr(0, 0, 1).applyQuaternion(u)),
-      b = lr(..._)
-    ;(E.translate(-b.x, -b.y, -b.z)
-      .scale(n, n, n)
-      .translate(..._),
-      a.push(vn(E, b, m ? 0 : 1, (y) => f.getPoint(y).lerp(b, 1 - n))))
+      p = (y, T, A) => d.clone().add(lr(y * c, T, A).applyQuaternion(u)),
+      stalk = gn([d.toArray(), p(0.12, 0.05, -0.01).toArray(), p(0.95, 0.12, -0.02).toArray()])
+    a.push(vn(Ic(stalk, 0.026, 0.011), d, c < 0 ? 0 : 1))
+    for (let [s0, lat, sc] of [
+      [0.12, 0.16, 0.4],
+      [0.12, -0.16, 0.4],
+      [0.38, 0.12, 0.46],
+      [0.38, -0.12, 0.46],
+      [0.66, 0, 0.52],
+    ]) {
+      let q = (y, T, A) => p(s0 + y * sc, 0.04 + T * sc, lat + A * sc),
+        base = q(0.34, 0.26, -0.045),
+        f = gn([
+          base.toArray(),
+          q(0.65, 0.36, -0.08).toArray(),
+          q(1.0, 0.32, -0.02).toArray(),
+          q(1.28, 0.24, 0.04).toArray(),
+          q(1.46, 0.22, 0.07).toArray(),
+        ]),
+        E = Uc(f, 0.2 * sc, lat < 0 ? -0.95 : 0.75, lr(0, 0, 1).applyQuaternion(u))
+      ;(E.translate(-base.x, -base.y, -base.z).scale(n, n, n).translate(base.x, base.y, base.z),
+        a.push(vn(E, base, c < 0 ? 0 : 1, (y) => f.getPoint(y).lerp(base, 1 - n))))
+    }
   }
   for (let l = 0; l < 5; l++) {
     let c = (2 * Math.PI * l) / 5 + 0.17,
